@@ -1,24 +1,18 @@
+
 pipeline {
     agent any
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Fetching application from GitHub'
-                checkout scm
+                git branch: 'main',
+                url: 'https://github.com/prachitivalsangkar/my-first-devops-project.git'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building Docker image'
                 sh 'docker build -t student-management-app .'
-            }
-        }
-
-        stage('Verify Image') {
-            steps {
-                sh 'docker images student-management-app'
             }
         }
 
@@ -26,20 +20,17 @@ pipeline {
             steps {
                 sh '''
                     docker rm -f student-app || true
-                    docker run -d \
-                    --restart unless-stopped \
-                    -p 3000:3000 \
-                    --name student-app \
-                    student-management-app
+                    docker run -d -p 3000:3000 \
+                    --name student-app student-management-app
                 '''
             }
         }
 
         stage('Test Application') {
             steps {
-                sh 'sleep 5'
                 sh 'curl -f http://localhost:3000'
             }
         }
     }
 }
+
